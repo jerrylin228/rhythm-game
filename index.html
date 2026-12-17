@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <meta name="description" content="聽著節拍器，跟著五線譜點出節奏：四個關卡（基礎練習 17 題、進階組合 15 題、演奏模式隨機 15 題、每題先閱讀題目再按開始、每題只有一次機會，未完成返回關卡選擇將放棄進度、地獄模式 1 題 8 小節隨機出題，先閱讀題目再按開始，不能試聽不能重來，完成後可重新出題），每題 100 分依音符數比例扣分，速度 60、66、72、78 BPM 四種可調（預設 ♩=72，只有 72 BPM 完成的成績可以上傳該關排行榜），音高固定 A 音，支援平板點按與空白鍵。教師可輸入密碼編輯第一、二關題目。" />
+    <meta name="description" content="聽著節拍器，跟著五線譜點出節奏：三個關卡與追加關卡（基礎練習、進階組合各 10–20 題（教師可調整題數）、演奏模式依第二關題數隨機出題、每題先閱讀題目再按開始、每題只有一次機會，未完成返回關卡選擇將放棄進度、追加關卡地獄模式一輪 3 題、每題 8 小節隨機出題，先閱讀題目再按開始，不能試聽不能重來，完成 3 題後才可上傳總成績，完成後可重新挑戰），每題 100 分依音符數比例扣分，速度 60、66、72、78 BPM 四種可調（預設 ♩=72，只有 72 BPM 完成的成績可以上傳該關排行榜），音高固定 A 音，支援平板點按與空白鍵。教師可輸入密碼編輯第一、二關題目與題數（10–20 題），每關可儲存最多 4 個題目方案。" />
     <link rel="icon" href="data:," />
     <title>音樂教室｜節奏大師練習遊戲</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -186,13 +186,12 @@
 
       /* ---------- question selector ---------- */
       [hidden] { display: none !important; }
-      /* 題目選單固定兩排：第一關 9＋8 格（17 題）、第二關 8＋7 格（15 題） */
+      /* 題目選單固定兩排平均分（欄數由 JS 依題數設定：ceil(題數/2)） */
       .tabs {
         display: grid;
         grid-template-columns: repeat(9, minmax(0, 1fr));
         gap: 6px;
       }
-      .tabs.cols-15 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 
       /* ---------- 關卡選擇 ---------- */
       .level-head { text-align: center; padding: 12px 8px 2px; }
@@ -220,7 +219,7 @@
       .level-card.lv1 { border-top: 6px solid #f59e0b; } .level-card.lv1 .lv-no { color: var(--orange-ink); }
       .level-card.lv2 { border-top: 6px solid #0d9488; } .level-card.lv2 .lv-no { color: #0f766e; }
       .level-card.lv3 { border-top: 6px solid #e11d48; } .level-card.lv3 .lv-no { color: #be123c; }
-      /* 第四關：額外挑戰，低調白底小卡（三張卡下方左側佔兩欄、
+      /* 追加關卡：額外挑戰，低調白底小卡（三張卡下方左側佔兩欄、
          高度約上排卡一半），僅標題與上邊框用暗紅點綴，排行榜在右下 */
       .level-card.lv4 {
         grid-column: 1 / 3; min-height: 0; align-self: start;
@@ -316,7 +315,7 @@
         background: var(--card);
         color: var(--ink);
         border-radius: 12px;
-        padding: 6px 4px;
+        padding: 6px 1px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -332,7 +331,7 @@
         background: var(--amber-50);
         box-shadow: var(--shadow-sm);
       }
-      .tab .t-q { display: block; font-size: clamp(9px, 2.8vw, 13px); letter-spacing: -0.02em; font-weight: 900; color: #334155; line-height: 1.35; white-space: nowrap; }
+      .tab .t-q { display: block; font-size: clamp(9px, 2.2vw, 13px); letter-spacing: -0.02em; font-weight: 900; color: #334155; line-height: 1.35; white-space: nowrap; }
       .tab.active .t-q { color: var(--orange-ink); }
       .tab .t-status {
         font-size: clamp(8px, 2.4vw, 11px);
@@ -759,7 +758,7 @@
       }
       .btn-next:hover { background: linear-gradient(90deg, #d97706, #ea580c); }
 
-      /* ---------- 第四關地獄模式 ---------- */
+      /* ---------- 追加關卡地獄模式 ---------- */
       .perf-intro.hell { border-color: #fecaca; background: linear-gradient(180deg, #fff7ed, #fff1f2); }
       .perf-intro.hell .perf-rules { background: #450a0a; border-color: #7f1d1d; color: #fee2e2; }
       .btn-hell-start {
@@ -804,11 +803,10 @@
       .editor-head h2 { margin: 0; font-size: 22px; font-weight: 900; color: #065f46; }
       .editor-hint { margin: 0; font-size: 14px; color: var(--ink-soft); }
       .editor-tabs { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
-      .editor-tabs.cols-15 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
       .editor-tab {
         appearance: none; border: 2px solid var(--line); background: var(--card); color: var(--ink);
-        border-radius: 12px; padding: 7px 4px; cursor: pointer; font-family: inherit;
-        font-size: clamp(10px, 2.8vw, 14px); font-weight: 900; white-space: nowrap;
+        border-radius: 12px; padding: 7px 1px; cursor: pointer; font-family: inherit;
+        font-size: clamp(9px, 2.2vw, 14px); font-weight: 900; white-space: nowrap;
       }
       .editor-tab:hover { border-color: #6ee7b7; }
       .editor-tab.active { border-color: #059669; background: #ecfdf5; color: #065f46; }
@@ -874,6 +872,73 @@
       .editor-status:empty { display: none; }
       .editor-status.ok { color: var(--green-ink); }
       .editor-status.err { color: #e11d48; }
+      /* 題數調整（10–20 題） */
+      .editor-count-row {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+        background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px;
+        padding: 10px 14px;
+      }
+      .editor-count-row .count-label { font-size: 15px; font-weight: 900; color: #065f46; }
+      .editor-count-row .count-note { font-size: 13px; color: var(--ink-soft); }
+      .btn-count {
+        width: 44px; height: 44px; border-radius: 12px; font-size: 22px; font-weight: 900;
+        background: #fff; color: #065f46; border: 2px solid #6ee7b7; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+      }
+      .btn-count:hover:not(:disabled) { background: #d1fae5; }
+      .btn-count:disabled { opacity: 0.4; cursor: not-allowed; }
+      .editor-count-value {
+        font-size: 20px; font-weight: 900; color: #065f46; min-width: 76px;
+        text-align: center; font-variant-numeric: tabular-nums;
+      }
+      /* 儲存方案區 */
+      .scheme-section {
+        border-top: 2px dashed #a7f3d0; padding-top: 14px;
+        display: flex; flex-direction: column; gap: 10px;
+      }
+      .scheme-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+      .scheme-head h3 { margin: 0; font-size: 17px; font-weight: 900; color: #065f46; }
+      .scheme-head .scheme-note { font-size: 13px; color: var(--ink-soft); }
+      .scheme-list { display: flex; flex-direction: column; gap: 8px; }
+      .scheme-empty { margin: 0; font-size: 14px; color: var(--ink-soft); }
+      .scheme-row {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+        background: var(--slate-fill-2); border: 1px solid var(--line);
+        border-radius: 12px; padding: 8px 12px;
+      }
+      .scheme-row .scheme-name { font-weight: 900; font-size: 15px; word-break: break-all; }
+      .scheme-row .scheme-meta {
+        font-size: 12px; font-weight: 700; color: #065f46; background: #d1fae5;
+        border-radius: 999px; padding: 2px 10px; white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .scheme-row .scheme-spacer { flex: 1; }
+      .btn-scheme {
+        background: #fff; color: #334155; border: 2px solid var(--line);
+        font-size: 13px; font-weight: 900; border-radius: 10px; padding: 7px 14px;
+        white-space: nowrap; cursor: pointer; font-family: inherit;
+      }
+      .btn-scheme:hover:not(:disabled) { border-color: #6ee7b7; background: #ecfdf5; }
+      .btn-scheme.danger { color: #be123c; border-color: #fecdd3; }
+      .btn-scheme.danger:hover:not(:disabled) { background: #fff1f2; border-color: #fda4af; }
+      .btn-scheme:disabled { opacity: 0.45; cursor: not-allowed; }
+      .scheme-save-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .scheme-save-row input {
+        font-family: inherit; font-size: 15px; font-weight: 700; color: var(--ink);
+        border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px;
+        background: var(--slate-fill-2); flex: 1 1 200px; min-width: 0;
+      }
+      .scheme-save-row input:focus { outline: none; border-color: #059669; background: #fff; }
+      .btn-scheme-save {
+        background: linear-gradient(90deg, #059669, #047857); color: #fff; font-size: 15px;
+        border-radius: 12px; padding: 11px 22px; box-shadow: var(--shadow-md); white-space: nowrap;
+      }
+      .btn-scheme-save:hover:not(:disabled) { background: linear-gradient(90deg, #047857, #065f46); }
+      .scheme-rename-input {
+        font-family: inherit; font-size: 15px; font-weight: 700; color: var(--ink);
+        border: 2px solid #059669; border-radius: 10px; padding: 8px 12px;
+        flex: 1 1 160px; min-width: 0; background: #fff;
+      }
 
       /* ---------- summary modal ---------- */
       .modal {
@@ -1225,31 +1290,31 @@
     <main class="column" id="levelSelectMain">
       <div class="level-head">
         <h2>選擇關卡</h2>
-        <p id="levelHeadSub">四個關卡可以自由選擇，總成績排行榜各自獨立排名</p>
+        <p id="levelHeadSub">三個關卡與追加關卡可以自由選擇，總成績排行榜各自獨立排名</p>
       </div>
       <div class="level-grid">
         <button type="button" class="level-card lv1" data-level="1">
           <span class="lv-no">第一關</span>
           <span class="lv-name">基礎練習</span>
-          <span class="lv-desc">共 17 題。可以自由選題、重複練習，也可以先試聽正確節奏。</span>
+          <span class="lv-desc" id="levelDesc1">共 17 題。可以自由選題、重複練習，也可以先試聽正確節奏。</span>
           <span class="lv-progress" id="levelProgress1">尚未開始</span>
         </button>
         <button type="button" class="level-card lv2" data-level="2">
           <span class="lv-no">第二關</span>
           <span class="lv-name">進階組合</span>
-          <span class="lv-desc">共 15 題，節奏組合更豐富。可以自由選題、重複練習與試聽。</span>
+          <span class="lv-desc" id="levelDesc2">共 15 題，節奏組合更豐富。可以自由選題、重複練習與試聽。</span>
           <span class="lv-progress" id="levelProgress2">尚未開始</span>
         </button>
         <button type="button" class="level-card lv3" data-level="3">
           <span class="lv-no">第三關</span>
           <span class="lv-name">演奏模式</span>
-          <span class="lv-desc">共 15 題隨機出題，每題先閱讀題目再按開始，每題只有一次機會：不能試聽、不能跳題、不能重來。</span>
+          <span class="lv-desc" id="levelDesc3">共 15 題隨機出題，每題先閱讀題目再按開始，每題只有一次機會：不能試聽、不能跳題、不能重來。</span>
           <span class="lv-progress" id="levelProgress3">尚未開始</span>
         </button>
         <button type="button" class="level-card lv4" data-level="4">
-          <span class="lv-name">第四關：地獄模式</span>
-          <span class="lv-desc">額外挑戰：1 題 8 小節隨機出題，先閱讀題目再開始；不能試聽、不能重來，速度固定 72 BPM。</span>
-          <span class="lv-progress" id="levelProgress4">尚未挑戰・1 題 8 小節</span>
+          <span class="lv-name">追加關卡：地獄模式</span>
+          <span class="lv-desc">共 3 題，每題 8 小節隨機出題，先閱讀題目再開始；不能試聽、不能重來，完成 3 題後才可上傳總成績，速度固定 72 BPM。</span>
+          <span class="lv-progress" id="levelProgress4">尚未挑戰・共 3 題（每題 8 小節）</span>
         </button>
         <div class="level-foot">
           <button type="button" class="btn btn-board" id="levelBoardBtn">🏆 查看排行榜</button>
@@ -1277,7 +1342,7 @@
       <section class="perf-intro reading-rules" id="perfIntro" hidden aria-label="演奏模式說明">
         <h2>🎼 第三關・演奏模式</h2>
         <ul class="perf-rules">
-          <li>15 題隨機打亂順序，依序演奏，不能跳題。</li>
+          <li id="perfRuleCount">15 題隨機打亂順序，依序演奏，不能跳題。</li>
           <li>每題先閱讀題目，準備好再按「開始」。</li>
           <li>每題只有一次機會，不能試聽、不能重來。</li>
           <li>未完成所有題目返回關卡選擇，會放棄目前挑戰進度。</li>
@@ -1286,7 +1351,7 @@
       </section>
 
 
-      <!-- 題目切換列（第一關 17 題／第二關 15 題；第三、四關改顯示進度） -->
+      <!-- 題目切換列（第一、二關 10–20 題兩排平均分；第三關與追加關卡改顯示進度） -->
       <nav class="tabs" id="tabs" aria-label="題目選擇"></nav>
       <div class="perf-progress" id="perfProgress" hidden>
         <span class="pp-text" id="perfProgressText">演奏模式・第 1 題／共 15 題</span>
@@ -1372,7 +1437,7 @@
         </div>
         <div class="result-actions">
           <button class="btn btn-again" id="againBtn" type="button">↻ 再玩一次</button>
-          <button class="btn btn-next" id="hellRerollBtn" type="button" hidden>🎲 重新出題</button>
+          <button class="btn btn-next" id="hellRestartBtn" type="button" hidden>🔥 重新挑戰</button>
           <button class="btn btn-next" id="nextBtn" type="button">下一題 →</button>
         </div>
       </section>
@@ -1385,7 +1450,21 @@
           <h2 id="editorTitle">題目編輯(限教師)</h2>
           <span class="badge amber">編輯模式・不計分</span>
         </div>
-        <p class="editor-hint">先點選題目，再點小節裡的格子，最後點下方節奏型填入。2 拍節奏型會佔據相鄰 2 拍；每小節填滿 4 拍才能儲存。儲存後，學生重新開啟或重新整理遊戲就會看到新題目；第三關會自動依照新版第二關隨機出題。</p>
+        <p class="editor-hint">先點選題目，再點小節裡的格子，最後點下方節奏型填入。2 拍節奏型會佔據相鄰 2 拍；每小節填滿 4 拍才能儲存。題數可調整為 10–20 題。儲存後，學生重新開啟或重新整理遊戲就會看到新題目與新題數；第三關會自動依照新版第二關（含題數）隨機出題。也可以把目前設計存成「方案」，之後再載入使用。</p>
+        <div class="editor-count-row">
+          <span class="count-label">題數</span>
+          <button class="btn-count" id="editorCountMinus" type="button" aria-label="減少一題">－</button>
+          <span class="editor-count-value" id="editorCountValue">17 題</span>
+          <button class="btn-count" id="editorCountPlus" type="button" aria-label="增加一題">＋</button>
+          <span class="count-note">可調整 10–20 題；新增的題目預設全四分音符，減少時刪除最後一題。按「儲存題目」後才生效。</span>
+        </div>
+        <div class="editor-confirm" id="editorCountConfirm" hidden>
+          <p id="editorCountConfirmText"></p>
+          <div class="teacher-btn-row">
+            <button class="btn btn-danger" id="editorCountConfirmBtn" type="button">確定減少</button>
+            <button class="btn btn-close" id="editorCountCancelBtn" type="button">取消</button>
+          </div>
+        </div>
         <nav class="editor-tabs" id="editorTabs" aria-label="編輯題目選擇"></nav>
         <p class="editor-preview-title" id="editorPreviewTitle">第 1 題預覽</p>
         <div class="staff-panel"><div id="editorStaff"></div></div>
@@ -1418,6 +1497,26 @@
           <button class="btn btn-teacher" id="editorResetBtn" type="button">還原預設題目</button>
           <button class="btn btn-close" id="editorLeaveBtn" type="button">離開編輯</button>
           <button class="btn btn-editor-save" id="editorSaveBtn" type="button">儲存題目</button>
+        </div>
+        <div class="scheme-section" aria-label="儲存方案">
+          <div class="scheme-head">
+            <h3>儲存方案</h3>
+            <span class="scheme-note" id="schemeNote">每一關最多儲存 4 個方案；載入方案只會放進編輯區，按「儲存題目」才會套用到學生端。</span>
+          </div>
+          <div class="scheme-list" id="schemeList"></div>
+          <div class="scheme-save-row">
+            <input type="text" id="schemeNameInput" maxlength="30" autocomplete="off"
+                   placeholder="方案名稱（例如：期中考題目）" aria-label="方案名稱" />
+            <button class="btn btn-scheme-save" id="schemeSaveBtn" type="button">將目前內容存為方案</button>
+          </div>
+          <p class="editor-status" id="schemeStatus" aria-live="polite"></p>
+          <div class="editor-confirm" id="editorSchemeConfirm" hidden>
+            <p id="editorSchemeConfirmText"></p>
+            <div class="teacher-btn-row">
+              <button class="btn btn-danger" id="editorSchemeConfirmBtn" type="button">確定</button>
+              <button class="btn btn-close" id="editorSchemeCancelBtn" type="button">取消</button>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -1470,7 +1569,7 @@
     </div>
 
 
-    <!-- 第三關未完成返回確認（按鈕直接綁 click，平板觸控可靠） -->
+    <!-- 第三關／追加關卡未完成返回確認（按鈕直接綁 click，平板觸控可靠） -->
     <div class="modal" id="perfLeaveModal" hidden role="dialog" aria-modal="true" aria-labelledby="perfLeaveTitle" aria-describedby="perfLeaveText">
       <div class="modal-card narrow">
         <div class="modal-head">
@@ -1518,7 +1617,7 @@
           <button type="button" class="board-tab" data-board-level="1" role="tab">第一關・基礎練習</button>
           <button type="button" class="board-tab" data-board-level="2" role="tab">第二關・進階組合</button>
           <button type="button" class="board-tab" data-board-level="3" role="tab">第三關・演奏模式</button>
-          <button type="button" class="board-tab" data-board-level="4" role="tab">第四關・地獄模式</button>
+          <button type="button" class="board-tab" data-board-level="4" role="tab">追加關卡・地獄模式</button>
         </div>
         <p class="status-msg board-status" id="boardStatus" aria-live="polite"></p>
         <div class="board-head" id="boardHead" hidden>
@@ -1569,31 +1668,41 @@
            扣 50/N 分，失誤的音（漏打或誤差 >105ms）與每次多打各扣
            100/N 分，最低 0 分，
            四捨五入到個位數；總成績為本關全部題目平均、四捨五入到個位數。
-           四個關卡：第一關基礎練習 17 題、第二關進階組合 15 題（依附圖
-           逐題轉寫，每題 2 小節不同）、第三關演奏模式為第二關 15 題
-           隨機打亂、依序作答、每題先閱讀題目再按開始、每題只有一次
-           機會（不可試聽／跳題／重來；閱讀與結算階段可返回關卡選擇，
-           未完成 15 題返回須確認並放棄本輪進度，預備拍／演奏中不可
-           返回）、第四關地獄模式 1 題 8 小節以節奏型隨機組題
-           （進入先閱讀完整題目、按「開始」才演奏；不可試聽／重來／
-           演奏中途離開，8 小節分 4 行一次全部呈現，完成後可重新
-           出題挑戰新題目），第三、
-           四關速度固定 72 BPM 不可調整。各關進度與分數在同一登入期間
+           三個關卡與追加關卡：第一關基礎練習 17 題、第二關進階組合
+           15 題（依附圖逐題轉寫，每題 2 小節不同）、第三關演奏模式為
+           第二關 15 題隨機打亂、依序作答、每題先閱讀題目再按開始、
+           每題只有一次機會（不可試聽／跳題／重來；閱讀與結算階段可
+           返回關卡選擇，未完成 15 題返回須確認並放棄本輪進度，預備
+           拍／演奏中不可返回）、追加關卡地獄模式一輪 3 題、每題
+           8 小節以節奏型隨機組題（每題先閱讀完整題目、按「開始」才
+           演奏；不可試聽／重來／演奏中途離開，8 小節分 4 行一次全部
+           呈現，依序完成 3 題後才可上傳總成績，未完成返回須確認並
+           放棄本輪進度，完成後可重新挑戰新一輪），第三關與追加關卡
+           速度固定 72 BPM 不可調整。各關進度與分數在同一登入期間
            分別保留，重新整理全部清空回到姓名輸入。
            題目由 1 拍（12 種）與 2 拍（4 種）節奏型格子組成，每題
            {m1:[節奏型id...], m2:[...]}、每小節總和 4 拍。開啟遊戲時
            向後端抓老師最新題目，抓不到或格式不合時退回內建預設題目。
            教師在第一、二關頁面輸入密碼（後端驗證）進入編輯模式，
            以節奏型格子改題並存回後端；第三關自動跟著新版第二關。
-           全班排行榜四關獨立，經 Google Apps Script（Google 試算表）存取：
+           全班排行榜各關卡獨立，經 Google Apps Script（Google 試算表）存取：
            GET 回傳 {ok:true, entries:[{name, score, level, updatedAt}],
-           questions:{level1:[題...]或null, level2:[題...]或null}}
+           questions:{level1:[題...]或null, level2:[題...]或null},
+           schemes:{level1:[{name,questions}...], level2:[...]}}
            （舊資料無 level 視為第一關）；POST（text/plain，body 為 JSON
            字串）{action:"upload", name, score, level} 上傳（同關同名覆蓋），
            {action:"clear", password, level} 由後端驗證老師密碼後只清空
            該關紀錄，{action:"verify", password} 驗證教師密碼，
-           {action:"saveQuestions", password, level, questions} 存題，
-           {action:"resetQuestions", password, level} 還原預設題目。
+           {action:"saveQuestions", password, level, questions} 存題
+           （題數 10–20），{action:"resetQuestions", password, level}
+           還原預設題目。GET 另回傳 schemes:{level1:[{name,questions}],
+           level2:[...]}（每關最多 4 個方案）；POST 另有
+           {action:"saveScheme", password, level, name, questions}
+           （同名覆蓋、滿 4 個且新名回錯誤）、
+           {action:"renameScheme", password, level, oldName, newName}、
+           {action:"deleteScheme", password, level, name}。
+           第一、二關題數可由教師調整為 10–20 題，第二關題數改變
+           時第三關題數同步跟隨。
            老師密碼不寫在前端，只由老師輸入後送後端驗證。
            只有本關全部題目以 72 BPM 完成才能上傳排行榜。 */
 
@@ -1604,7 +1713,7 @@
         var BEAT_SEC = 60 / BPM;
         var BEAT_MS = BEAT_SEC * 1000;
         var COUNT_IN_BEATS = 4;           // 1 小節預備拍
-        var PLAY_BEATS = 8;               // 作答期拍數：一般題 2 小節=8 拍；第四關 8 小節=32 拍
+        var PLAY_BEATS = 8;               // 作答期拍數：一般題 2 小節=8 拍；追加關卡 8 小節=32 拍
         var PRECISE_MS = 85;              // 誤差絕對值 ≤85ms：✓ 精準
         var OK_MS = 105;                  // 85<誤差絕對值 ≤105ms：△ 尚可（扣一半）；>105ms：× 失誤
         var MATCH_MS = 120;               // 配對視窗：±120ms 內的擊打歸給最近的音符再依三級判定，
@@ -1679,7 +1788,7 @@
         }
 
         /* 節奏型清單（依教師附圖）：1 拍型 12 種、2 拍型 4 種。
-           編輯器只能用這 16 種型填滿每小節 4 拍；第四關隨機組題
+           編輯器只能用這 16 種型填滿每小節 4 拍；追加關卡隨機組題
            也只用這 16 種型。id 為穩定字串，前後端只傳 id 陣列。
            順序照附圖：1 拍型第一列 7 種、第二列 5 種，再 2 拍型 4 種。 */
         var PATTERNS = [
@@ -1725,9 +1834,12 @@
             return { m1: q.cells.m1.slice(), m2: q.cells.m2.slice() };
           });
         }
-        // 驗證後端傳來的題目格子資料：題數正確、id 已知、每小節總和 4 拍
-        function validQuestionCells(list, expectedCount) {
-          if (!Array.isArray(list) || list.length !== expectedCount) return false;
+        var MIN_QUESTIONS = 10, MAX_QUESTIONS = 20; // 第一、二關題數範圍
+        var MAX_SCHEMES = 4;                        // 每關最多儲存方案數
+        // 驗證題目格子資料：題數 10–20、id 已知、每小節總和 4 拍
+        function validQuestionCells(list) {
+          if (!Array.isArray(list) || list.length < MIN_QUESTIONS ||
+              list.length > MAX_QUESTIONS) return false;
           return list.every(function (c) {
             if (!c || !Array.isArray(c.m1) || !Array.isArray(c.m2)) return false;
             return [c.m1, c.m2].every(function (bar) {
@@ -1784,7 +1896,6 @@
           { m1: ["ssss", "eqe", "ess"],         m2: ["q", "re", "rsss", "ee"] }
         ];
         var DEFAULT_CELLS = { 1: DEFAULT_CELLS_L1, 2: DEFAULT_CELLS_L2 };
-        var LEVEL_QUESTION_COUNT = { 1: 17, 2: 15 };
         // 目前生效題目（開啟時先用預設，抓到老師最新題目後替換）
         var levelQuestions = {
           1: questionsFromCells(DEFAULT_CELLS_L1),
@@ -1792,16 +1903,18 @@
         };
         var QUESTIONS_L1 = levelQuestions[1];
         var QUESTIONS_L2 = levelQuestions[2];
+        // 已儲存方案（開啟遊戲時由後端 GET 帶入；每關最多 4 個）
+        var schemes = { 1: [], 2: [] };
 
         var LEVELS = {
           1: { name: "第一關", sub: "基礎練習", questions: QUESTIONS_L1 },
           2: { name: "第二關", sub: "進階組合", questions: QUESTIONS_L2 },
           3: { name: "第三關", sub: "演奏模式", questions: QUESTIONS_L2 },
-          4: { name: "第四關", sub: "地獄模式", questions: [] }
+          4: { name: "追加關卡", sub: "地獄模式", questions: [] }
         };
         function levelLabel(n) { return LEVELS[n].name + "・" + LEVELS[n].sub; }
         function totalQuestionsForLevel(n) {
-          if (n === 4) return 1;
+          if (n === 4) return 3;
           if (n === 3) return levelQuestions[2].length;
           return levelQuestions[n].length;
         }
@@ -1812,12 +1925,11 @@
         var QUESTIONS = QUESTIONS_L1; // 目前關卡題目（第三關為隨機順序副本）
         var performanceReading = false; // 第三關每題閱讀階段（尚未按開始，可返回選關）
         var performanceActive = false;// 第三關本輪進行中（進入至 15 題完成或確認放棄）
-        var hellReading = false;   // 第四關閱讀題目階段（尚未按開始，可返回選關）
-        var hellActive = false;       // 第四關演奏進行中（開始至 8 小節完成）
-        var hellCurrentQuestion = null; // 第四關目前題目（閱讀中離開再進來不換題，避免挑題）
-        var hellQuestionDone = false;   // 目前題目是否已演奏完成（完成後才可重新出題）
-        var lastHellBar = -1;         // 第四關目前小節（0 起算，標示用）
-        var bpmBeforePerformance = null; // 進入第三／四關前的速度，離開時恢復
+        var hellReading = false;   // 追加關卡每題閱讀階段（尚未按開始，可返回選關）
+        var hellActive = false;       // 追加關卡本題演奏進行中（開始至 8 小節完成）
+        var hellRoundActive = false;  // 追加關卡本輪進行中（進入至 3 題完成或確認放棄）
+        var lastHellBar = -1;         // 追加關卡目前小節（0 起算，標示用）
+        var bpmBeforePerformance = null; // 進入第三關／追加關卡前的速度，離開時恢復
         var currentQ = 0;
         var phase = "preview"; // preview | countin | playing | finished
         var previewing = false; // 試聽進行中（不計分、不產生判定）
@@ -1830,7 +1942,7 @@
           1: { results: QUESTIONS_L1.map(function () { return null; }), currentQ: 0, uploadedScore: null },
           2: { results: QUESTIONS_L2.map(function () { return null; }), currentQ: 0, uploadedScore: null },
           3: { results: QUESTIONS_L2.map(function () { return null; }), currentQ: 0, uploadedScore: null },
-          4: { results: [null], currentQ: 0, uploadedScore: null }
+          4: { results: [null, null, null], currentQ: 0, uploadedScore: null }
         };
         var results = levelState[1].results; // 目前關卡每題最新成績
         var playerName = "";        // 目前玩家姓名（開啟遊戲時輸入，輸入後不可更改）
@@ -1860,7 +1972,7 @@
         var countBox = $("countBox"), countNumber = $("countNumber"), countLabel = $("countLabel");
         var playArea = $("playArea"), startBtn = $("startBtn"), stopBtn = $("stopBtn");
         var startLabel = $("startLabel"), padWrap = $("padWrap");
-        var hellRerollBtn = $("hellRerollBtn");
+        var hellRestartBtn = $("hellRestartBtn");
         var previewBtn = $("previewBtn"), previewIcon = $("previewIcon"), previewLabel = $("previewLabel");
         var pad = $("pad"), liveFeedback = $("liveFeedback");
         var resultEl = $("result"), againBtn = $("againBtn"), nextBtn = $("nextBtn");
@@ -1896,10 +2008,11 @@
         function question() { return QUESTIONS[currentQ]; }
         function isPerformance() { return currentLevel === 3; }
         function isHell() { return currentLevel === 4; }
-        // 第三、四關：不可試聽／重來、速度固定 72
+        // 第三關與追加關卡：不可試聽／重來、速度固定 72
         function isLockedMode() { return isPerformance() || isHell(); }
         function introActive() { return performanceReading || hellReading; }
-        function lockedActive() { return performanceActive || hellActive; }
+        // 本輪進行中（進入至全部題目完成或確認放棄），含閱讀與結算階段
+        function lockedActive() { return performanceActive || hellRoundActive; }
         function questionNoteCount(q) {
           var perCell = q.events.filter(function (e) { return !e.rest; }).length;
           return perCell * ((q.totalBeats || 8) / q.cellBeats);
@@ -1958,12 +2071,13 @@
         }
         function updatePerfSpeedNote() {
           // 第三關速度固定 72 BPM，說明畫面直接註明
-          perfSpeedNote.textContent = "速度固定 72 BPM，不可調整；完成 15 題的成績可上傳第三關排行榜。";
+          perfSpeedNote.textContent = "速度固定 72 BPM，不可調整；完成 " +
+          levelQuestions[2].length + " 題的成績可上傳第三關排行榜。";
           perfSpeedNote.classList.remove("warn");
         }
         function updateBpmControlState() {
           var busy = isBusy();
-          // 第三、四關（含說明畫面）速度固定 72 BPM，滑桿停用；
+          // 第三關與追加關卡（含閱讀畫面）速度固定 72 BPM，滑桿停用；
           // 編輯模式試聽預覽固定 72 BPM，滑桿停用；
           // 試聽中仍可調速度（調整會先停止試聽）；演奏進行中停用滑桿
           var bpmLocked = busy || (!gameMain.hidden && isLockedMode()) || editorOpen;
@@ -1975,18 +2089,18 @@
               ? "演奏模式速度固定 72 BPM，不可調整"
               : "速度 BPM，只能選 60、66、72、78，預設 72");
           // 演奏／試聽進行中停用總成績／排行榜，避免打亂本題節拍；
-          // 第三、四關說明畫面不顯示舊輪總成績
+          // 追加關卡閱讀畫面不顯示舊輪總成績
           summaryBtn.disabled = busy || previewing || hellReading;
           boardBtn.disabled = busy || previewing;
-          // 第三關閱讀與結算階段可返回（未完成須確認放棄進度）；
-          // 預備拍／演奏中停用，避免中斷計時。第四關演奏中同樣停用。
+          // 第三關與追加關卡閱讀與結算階段可返回（未完成須確認放棄進度）；
+          // 預備拍／演奏中停用，避免中斷計時。
           returnBtn.disabled = busy || previewing || hellActive;
           returnBtn.title = busy || hellActive
             ? "演奏中不能返回關卡選擇"
-            : isPerformance() && performanceActive && !allCompleted()
+            : lockedActive() && !allCompleted()
               ? "未完成返回將放棄目前挑戰進度"
               : "";
-          // 題目編輯(限教師)入口只在第一、二關出現（第三、四關不可編輯）
+          // 題目編輯(限教師)入口只在第一、二關出現（第三關與追加關卡不可編輯）
           teacherEditBtn.hidden = isLockedMode();
           teacherEditBtn.disabled = busy || previewing;
         }
@@ -1997,7 +2111,7 @@
         function updatePlayControls() {
           if (isLockedMode()) {
             // 演奏／地獄模式：不可試聽、不可停止重來；
-            // 第三、四關閱讀階段按「開始」才進入預備拍
+            // 第三關與追加關卡每題閱讀階段按「開始」才進入預備拍
             previewBtn.hidden = true;
             stopBtn.hidden = true;
             startBtn.hidden = isBusy();
@@ -2042,12 +2156,14 @@
         // ---------- question selector ----------
         function renderTabs() {
           if (isHell()) {
-            // 地獄模式無題目選單，改顯示小節進度（閱讀階段顯示提示）
+            // 地獄模式無題目選單（不可跳題），改顯示題數與小節進度
             tabsEl.hidden = true;
             perfProgress.hidden = false;
             if (hellReading) {
-              perfProgressText.textContent = "地獄模式・閱讀題目中（共 8 小節）";
-              perfProgressFill.style.width = "0%";
+              perfProgressText.textContent =
+                "地獄模式・第 " + (currentQ + 1) + " 題／共 3 題・閱讀題目中（8 小節）";
+              perfProgressFill.style.width =
+                Math.round(completedCount() / QUESTIONS.length * 100) + "%";
             } else {
               updateHellProgress(lastHellBar < 0 ? 0 : lastHellBar);
             }
@@ -2066,7 +2182,8 @@
           }
           tabsEl.hidden = false;
           perfProgress.hidden = true;
-          tabsEl.classList.toggle("cols-15", QUESTIONS.length === 15);
+          tabsEl.style.gridTemplateColumns =
+            "repeat(" + Math.ceil(QUESTIONS.length / 2) + ", minmax(0, 1fr))";
           var html = "";
           QUESTIONS.forEach(function (q, i) {
             var res = results[i];
@@ -2152,7 +2269,7 @@
         /* 譜面繪製（遊戲與編輯預覽共用）：
            一般題 2 小節：寬版同一行、窄版上下兩行（viewBox
            1000x215、五線 y=68 起線距 15、音高固定第二間 A、符桿
-           長 48）。第四關 8 小節一次全部呈現、不分頁不捲動：分
+           長 48）。追加關卡 8 小節一次全部呈現、不分頁不捲動：分
            4 行、每行 2 小節，每行開頭都有譜號及拍號；每小節以
            小節線分隔並標小節編號，目前小節有底色框標示。寬窄版
            同為 4 行×2 小節，只差縮放幾何。
@@ -2303,7 +2420,7 @@
                 '" x1="' + geo.left + '" y1="' + sys.top + '" x2="' + geo.left +
                 '" y2="' + (sys.top + 4 * geo.gap) + '"/>');
             }
-            // 目前小節底色框（第四關；先畫，音符才不會被蓋住）：
+            // 目前小節底色框（追加關卡；先畫，音符才不會被蓋住）：
             // 左緣 barX 為小節左界（第二小節即小節線）、右緣為
             // endX，涵蓋小節線後留白，恰好框住整個小節
             if (layout.hell) {
@@ -2482,7 +2599,7 @@
         function renderStaff() {
           var q = question();
           var aria = isHell()
-            ? "地獄模式譜面，8 小節分 4 行一次全部呈現，音高固定 A 音"
+            ? "地獄模式第 " + (currentQ + 1) + " 題譜面，8 小節分 4 行一次全部呈現，音高固定 A 音"
             : "第 " + (currentQ + 1) + " 題譜面，2 小節，音高固定 A 音";
           var rendered = renderStaffInto(staffEl, q, notes, rests, extraMarks, aria);
           layoutSystems = rendered.systems;
@@ -2490,7 +2607,7 @@
           if (isHell()) updateHellHighlight(lastHellBar < 0 ? 0 : lastHellBar);
         }
 
-        // 第四關目前小節底色框與進度（第 N／8 小節）
+        // 追加關卡目前小節底色框與進度（第 N 題／共 3 題・第 M／8 小節）
         function updateHellHighlight(bar) {
           lastHellBar = bar;
           Array.prototype.forEach.call(
@@ -2501,9 +2618,9 @@
         }
         function updateHellProgress(bar) {
           perfProgressText.textContent =
-            "地獄模式・第 " + (bar + 1) + "／8 小節";
+            "地獄模式・第 " + (currentQ + 1) + " 題／共 3 題・第 " + (bar + 1) + "／8 小節";
           perfProgressFill.style.width =
-            Math.round(bar / 8 * 100) + "%";
+            Math.round((currentQ + (bar + 1) / 8) / QUESTIONS.length * 100) + "%";
         }
 
         function noteEl(i) {
@@ -2585,16 +2702,16 @@
 
         function updateQuestionInfo() {
           // 只標註第幾題，不說明題目內的音符組成；
-          // 第三關標示演奏順序，不顯示原題號；第四關標示 8 小節
+          // 第三關標示演奏順序，不顯示原題號；追加關卡標示題數與 8 小節
           qTitle.textContent = isHell()
-            ? "地獄模式・8 小節"
+            ? "地獄模式・第 " + (currentQ + 1) + " 題／共 3 題（8 小節）"
             : isPerformance()
               ? "演奏模式・第 " + (currentQ + 1) + " 題／共 " + QUESTIONS.length + " 題"
               : "第 " + (currentQ + 1) + " 題";
           legendHint.textContent = isHell()
             ? (hellReading
-                ? "先閱讀完整題目，準備好再按「開始」；開始後不可試聽、不能重來"
-                : "地獄模式：不可試聽、不能重來，一口氣演奏 8 小節")
+                ? "先閱讀完整題目，準備好再按「開始」；開始後不可試聽、不能重來，完成 3 題後才可上傳總成績"
+                : "地獄模式第 " + (currentQ + 1) + "／3 題：不可試聽、不能重來，一口氣演奏 8 小節")
             : isPerformance()
               ? (performanceReading
                   ? "先閱讀完整題目，準備好再按「開始」；開始後不可試聽，每題只有一次機會"
@@ -2632,7 +2749,7 @@
         }
 
         function selectQuestion(i, sequential) {
-          // 第三關不可跳題、第四關只有 1 題：只允許依序進入（sequential）
+          // 第三關與追加關卡不可跳題：只允許依序進入（sequential）
           if (lockedActive() && !sequential) return;
           if (previewing) stopPreview();
           cancelScheduled();
@@ -2865,11 +2982,9 @@
         // ---------- game flow ----------
         function startGame() {
           if (previewing || introActive()) return; // 試聽中／閱讀階段由「開始」專屬流程進入
-          // 第三、四關只有一次機會：已完成的題目不可重演
-          // （第四關重新出題後舊成績保留到新成績完成為止，不擋新題開始；
-          //   演奏進行中 hellActive 才放行，完成后 hellActive 關閉即擋下）
-          if (isLockedMode() && (!lockedActive() ||
-              (results[currentQ] !== null && !isHell()))) return;
+          // 第三關與追加關卡每題只有一次機會：已完成的題目不可重演，
+          // 且必須在本輪進行中（閱讀按「開始」後）才放行
+          if (isLockedMode() && (!lockedActive() || results[currentQ] !== null)) return;
           if (!playerName) { showNameGate(); return; }
           var ctx = ensureAudio();
           if (!ctx) return;
@@ -2887,7 +3002,7 @@
           playStartAudio = countStart + COUNT_IN_BEATS * BEAT_SEC;
           offsetMs = computeOffsetMs();
 
-          // 預備拍 4 拍 + 作答期節拍器（一般題 8 拍、第四關 32 拍），
+          // 預備拍 4 拍 + 作答期節拍器（一般題 8 拍、追加關卡 32 拍），
           // 全部先排程好，節拍不會忽快忽慢
           for (var b = 0; b < COUNT_IN_BEATS + PLAY_BEATS; b++) {
             scheduleMetronomeSound(countStart + b * BEAT_SEC, b);
@@ -2973,7 +3088,9 @@
           updatePlayControls();
           hideGuide();
           countBox.classList.remove("show");
-          phaseLabel.textContent = isHell() ? "地獄模式完成" : isPerformance() ? "本題完成" : "練習完成";
+          phaseLabel.textContent = isHell()
+            ? (currentQ >= QUESTIONS.length - 1 ? "地獄模式完成" : "第 " + (currentQ + 1) + " 題完成")
+            : isPerformance() ? "本題完成" : "練習完成";
           if (isHell()) updateHellProgress(7);
           resetBeatLights();
 
@@ -3026,17 +3143,19 @@
           } else {
             bpmNote.hidden = true;
           }
-          // 第三、四關不可重玩本題；第三關結算階段可返回（未完成須確認
-          // 放棄進度），第四關完成後可「重新出題」挑戰新的隨機題目
+          // 第三關與追加關卡不可重玩本題；結算階段可返回（未完成須
+          // 確認放棄進度），追加關卡完成全部 3 題後才出現「重新挑戰」
           againBtn.hidden = isLockedMode();
-          hellRerollBtn.hidden = !isHell();
+          hellRestartBtn.hidden = !(isHell() && allCompleted());
           $("resultTip").textContent = isHell()
-            ? "地獄模式不能重來，上方 8 小節已標記每個音符的判定結果；想再挑戰可按「重新出題」。"
+            ? (allCompleted()
+                ? "地獄模式不能重來，上方 8 小節已標記每個音符的判定結果；已完成全部 3 題，可查看總成績上傳，或按「重新挑戰」開始新一輪。"
+                : "地獄模式不能重來，上方 8 小節已標記每個音符的判定結果；按「下一題」挑戰第 " + (currentQ + 2) + "／3 題。")
             : isPerformance()
               ? "演奏模式每題只有一次機會，上方五線譜已標記本題判定結果。"
               : "上方五線譜已標記每個音符的判定結果，可對照檢討。";
           if (isPerformance() && allCompleted()) performanceActive = false;
-          if (isHell()) { hellActive = false; hellQuestionDone = true; }
+          if (isHell()) { hellActive = false; if (allCompleted()) hellRoundActive = false; }
 
           if (errors.length > 0) {
             var avg = Math.round(errors.reduce(function (a, b) { return a + b; }, 0) / errors.length);
@@ -3140,11 +3259,11 @@
               "已完成 " + completedCount() + "／" + QUESTIONS.length + " 題";
             $("summaryTotalAvg").textContent = "—";
           }
-          // 第三、四關演奏途中不可重新開始一輪；完成後可再挑戰（重新隨機）
+          // 第三關與追加關卡本輪進行中不可重新開始一輪；完成後可再挑戰
           var restartBtn = $("restartAllBtn");
           restartBtn.hidden = lockedActive() || hellReading;
           restartBtn.textContent = isHell()
-            ? "再挑戰一輪（重新隨機出題）"
+            ? "重新挑戰（新一輪 3 題隨機出題）"
             : isPerformance()
               ? "再演奏一輪（重新隨機順序）"
               : "從第 1 題重新挑戰";
@@ -3285,7 +3404,7 @@
           setBoardStatus("載入" + levelLabel(boardLevel) + "排行榜中…");
           apiRequest(null)
             .then(function (data) {
-              // 四關獨立排名：依 level 篩選，舊資料無 level 視為第一關
+              // 各關卡獨立排名：依 level 篩選，舊資料無 level 視為第一關
               var entries = (Array.isArray(data.entries) ? data.entries : [])
                 .filter(function (e) {
                   return (parseInt(e.level, 10) || 1) === boardLevel;
@@ -3379,6 +3498,16 @@
            同一登入期間各關進度與分數分別保留，切換不清除；
            重新整理全部清空回到姓名輸入。 */
         function updateLevelCards() {
+          // 關卡說明題數依目前生效題目（教師可調整 10–20 題；
+          // 第三關跟隨第二關題數）
+          $("levelDesc1").textContent = "共 " + levelQuestions[1].length +
+            " 題。可以自由選題、重複練習，也可以先試聽正確節奏。";
+          $("levelDesc2").textContent = "共 " + levelQuestions[2].length +
+            " 題，節奏組合更豐富。可以自由選題、重複練習與試聽。";
+          $("levelDesc3").textContent = "共 " + levelQuestions[2].length +
+            " 題隨機出題，每題先閱讀題目再按開始，每題只有一次機會：不能試聽、不能跳題、不能重來。";
+          $("perfRuleCount").textContent = levelQuestions[2].length +
+            " 題隨機打亂順序，依序演奏，不能跳題。";
           [1, 2, 3, 4].forEach(function (n) {
             var st = levelState[n];
             var total = totalQuestionsForLevel(n);
@@ -3387,15 +3516,14 @@
             if (done === total) {
               var avg = Math.round(
                 st.results.reduce(function (a, r) { return a + r.score; }, 0) / total);
-              el.textContent = n === 4
-                ? "已完成挑戰・成績 " + avg + " 分"
-                : "已完成 " + done + "／" + total + " 題・總成績 " + avg + " 分";
+              el.textContent =
+                "已完成 " + done + "／" + total + " 題・總成績 " + avg + " 分";
               el.classList.add("done");
             } else if (done > 0) {
               el.textContent = "已完成 " + done + "／" + total + " 題";
               el.classList.remove("done");
             } else if (n === 4) {
-              el.textContent = "尚未挑戰・1 題 8 小節";
+              el.textContent = "尚未挑戰・共 3 題（每題 8 小節）";
               el.classList.remove("done");
             } else {
               el.textContent = "尚未開始・共 " + total + " 題";
@@ -3407,8 +3535,8 @@
           gameMain.hidden = true;
           levelSelectMain.hidden = false;
           $("levelHeadSub").textContent = playerName
-            ? playerName + "，四個關卡可以自由選擇，總成績排行榜各自獨立排名"
-            : "四個關卡可以自由選擇，總成績排行榜各自獨立排名";
+            ? playerName + "，三個關卡與追加關卡可以自由選擇，總成績排行榜各自獨立排名"
+            : "三個關卡與追加關卡可以自由選擇，總成績排行榜各自獨立排名";
           updateLevelCards();
         }
         function enterLevel(n) {
@@ -3438,28 +3566,18 @@
           }
           if (n === 4) {
             // 地獄模式速度固定 72 BPM：記住進入前速度，離開時恢復。
-            // 進入先顯示完整題目閱讀，按「開始」才演奏；閱讀中離開
-            // 再進來是同一題（不可挑題），完成後再進來才是新題目。
+            // 進入即開始新一輪 3 題（比照第三關），先顯示第 1 題
+            // 完整譜面閱讀，按「開始」才演奏。
             if (bpmBeforePerformance === null) bpmBeforePerformance = BPM;
             setBpm(UPLOAD_BPM);
             PLAY_BEATS = 32;
             performanceReading = false;
-            hellReading = true;
             perfIntro.hidden = true;
             staffCard.hidden = false;
-            if (!hellCurrentQuestion || hellQuestionDone) {
-              hellCurrentQuestion = hellQuestion();
-              hellQuestionDone = false;
-            }
-            QUESTIONS = [hellCurrentQuestion];
-            levelState[4].currentQ = 0;
-            document.body.classList.add("hell-reading");
-            lastHellBar = -1;
-            selectQuestion(0, true); // 顯示譜面閱讀，不開始計時
-            updateBpmControlState();
+            beginHellRound();
             return;
           }
-          // 回到第一／二關恢復進入第三／四關前的速度（不影響已完成題目紀錄）
+          // 回到第一／二關恢復進入第三關／追加關卡前的速度（不影響已完成題目紀錄）
           if (bpmBeforePerformance !== null) {
             setBpm(bpmBeforePerformance);
             bpmBeforePerformance = null;
@@ -3510,8 +3628,34 @@
           updateBpmControlState();
           startGame(); // 含預備拍
         }
-        /* 第四關隨機組題：8 小節，每小節以 16 種節奏型隨機填滿
-           4 拍，每次重新出題題目不同。整題 2 拍節奏型出現總次數
+        // 新一輪追加關卡：3 題各自 8 小節隨機組題，依序作答，
+        // 進第 1 題閱讀畫面，不自動開始；完成 3 題後才可上傳總成績。
+        function beginHellRound() {
+          QUESTIONS = [hellQuestion(), hellQuestion(), hellQuestion()];
+          results = QUESTIONS.map(function () { return null; });
+          levelState[4].results = results;
+          levelState[4].currentQ = 0;
+          uploadedScore = null;
+          levelState[4].uploadedScore = null;
+          hellRoundActive = true;
+          hellActive = false;
+          staffCard.hidden = false;
+          PLAY_BEATS = 32;
+          setBpm(UPLOAD_BPM); // 速度固定 72 BPM
+          enterHellReading(0);
+        }
+        // 每題閱讀畫面：8 小節完整譜面，無試聽、無擊打區；
+        // 按「開始」才進入預備拍。
+        function enterHellReading(i) {
+          hellReading = true;
+          perfIntro.hidden = true;
+          document.body.classList.add("hell-reading");
+          lastHellBar = -1;
+          selectQuestion(i, true); // 顯示譜面閱讀，不開始計時
+          updateBpmControlState();
+        }
+        /* 追加關卡隨機組題：每題 8 小節，每小節以 16 種節奏型隨機
+           填滿 4 拍，每題重新隨機、題目不同。整題 2 拍節奏型出現總次數
            限定 4–6 次：先隨機決定目標次數（4／5／6），再隨機
            分配到 8 小節（每小節 0–2 個），其餘拍以 1 拍型填滿。 */
         function randomBarIds(twoCount) {
@@ -3556,7 +3700,7 @@
           };
         }
         // 閱讀完成按「開始」：1 小節預備拍後演奏，不能試聽、不能重來，
-        // 演奏途中不能返回。舊成績保留到新成績完成時才覆蓋。
+        // 演奏途中不能返回。
         function startHell() {
           if (!hellReading || !playerName) return;
           if (!ensureAudio()) return; // 音訊無法啟動時留在閱讀階段
@@ -3570,26 +3714,20 @@
           updateBpmControlState();
           startGame(); // 含預備拍
         }
-        // 結算後「重新出題」：產生新的隨機 8 小節回到閱讀畫面；
-        // 閱讀階段不提供此選項，避免挑題。
-        function rerollHell() {
-          if (!isHell() || hellActive || isBusy() || !hellQuestionDone) return;
-          hellCurrentQuestion = hellQuestion();
-          hellQuestionDone = false;
-          QUESTIONS = [hellCurrentQuestion];
-          levelState[4].currentQ = 0;
-          hellReading = true;
-          document.body.classList.add("hell-reading");
-          lastHellBar = -1;
-          selectQuestion(0, true); // 顯示新題目閱讀，不開始計時
-          updateBpmControlState();
+        // 完成全部 3 題後結算「重新挑戰」：開始新一輪 3 題隨機題，
+        // 新成績完成後覆蓋本機紀錄；未完成時不提供，避免挑題重來。
+        function restartHell() {
+          if (!isHell() || hellActive || hellRoundActive || isBusy() ||
+              !allCompleted()) return;
+          beginHellRound();
         }
-        // 點「返回關卡選擇」：第三關未完成 15 題（閱讀或結算階段）
-        // 先跳確認視窗，提醒會放棄目前挑戰進度；已完成不警告。
-        // 預備拍／演奏中按鈕已停用，這裡再擋一次避免中斷計時。
+        // 點「返回關卡選擇」：第三關未完成 15 題或追加關卡未完成
+        // 3 題（閱讀或結算階段）先跳確認視窗，提醒會放棄目前挑戰
+        // 進度；已完成不警告。預備拍／演奏中按鈕已停用，這裡再擋
+        // 一次避免中斷計時。
         function requestReturnToLevelSelect() {
           if (isBusy() || previewing || hellActive) return;
-          if (isPerformance() && performanceActive && !allCompleted()) {
+          if (lockedActive() && !allCompleted()) {
             perfLeaveModal.hidden = false;
             perfLeaveCancelBtn.focus();
             return;
@@ -3608,10 +3746,22 @@
           levelState[3].uploadedScore = null;
           currentQ = 0;
         }
+        // 確認放棄：清除本輪追加關卡進度與分數，再進來重新隨機 3 題。
+        function abandonHellRound() {
+          hellRoundActive = false;
+          hellReading = false;
+          hellActive = false;
+          results = [null, null, null];
+          levelState[4].results = results;
+          levelState[4].currentQ = 0;
+          uploadedScore = null;
+          levelState[4].uploadedScore = null;
+          currentQ = 0;
+        }
         function returnToLevelSelect() {
           if (isBusy() || previewing || hellActive) return;
-          // 第三關未完成不可直接離開，須經確認放棄（見上方）
-          if (isPerformance() && performanceActive && !allCompleted()) return;
+          // 第三關／追加關卡未完成不可直接離開，須經確認放棄（見上方）
+          if (lockedActive() && !allCompleted()) return;
           perfLeaveModal.hidden = true;
           levelState[currentLevel].uploadedScore = uploadedScore;
           if (isLockedMode() && bpmBeforePerformance !== null) {
@@ -3774,13 +3924,13 @@
         // ---------- buttons ----------
         startBtn.addEventListener("click", function () {
           startBtn.blur();
-          if (hellReading) startHell(); // 第四關閱讀後按「開始」
+          if (hellReading) startHell(); // 追加關卡閱讀後按「開始」
           else if (performanceReading) startPerformanceQuestion(); // 第三關閱讀後按「開始」
           else startGame();
         });
-        hellRerollBtn.addEventListener("click", function () {
-          hellRerollBtn.blur();
-          rerollHell();
+        hellRestartBtn.addEventListener("click", function () {
+          hellRestartBtn.blur();
+          restartHell();
         });
         stopBtn.addEventListener("click", function () {
           stopBtn.blur();
@@ -3800,7 +3950,8 @@
           nextBtn.blur();
           if (allCompleted() || currentQ >= QUESTIONS.length - 1) showSummaryModal();
           else if (isPerformance()) enterPerformanceReading(currentQ + 1); // 下一題先閱讀，不自動開始
-          else selectQuestion(currentQ + 1, isLockedMode());
+          else if (isHell()) enterHellReading(currentQ + 1); // 下一題先閱讀，不自動開始
+          else selectQuestion(currentQ + 1);
         });
         $("closeSummaryBtn").addEventListener("click", function () {
           summaryModal.hidden = true;
@@ -3861,7 +4012,8 @@
         perfLeaveConfirmBtn.addEventListener("click", function () {
           perfLeaveConfirmBtn.blur();
           perfLeaveModal.hidden = true;
-          abandonPerformanceRound();
+          if (isHell()) abandonHellRound();
+          else abandonPerformanceRound();
           returnToLevelSelect();
         });
         perfLeaveModal.addEventListener("click", function (e) {
@@ -3987,7 +4139,7 @@
         // 切換畫面時自動停止，避免回來時整題被判漏打
         document.addEventListener("visibilitychange", function () {
           if (!document.hidden) return;
-          // 第三、四關演奏中切換畫面不停止（不可重來）：節拍繼續，
+          // 第三關與追加關卡演奏中切換畫面不停止（不可重來）：節拍繼續，
           // 回來時依實際時間判定，整題不會因此獲得重演機會
           if (lockedActive()) return;
           if (editorPreviewing) { stopEditorPreview(); return; }
@@ -3996,7 +4148,7 @@
         });
 
         // 寬度跨過門檻時重畫譜面（一般題寬版同一行／窄版兩行；
-        // 第四關寬版 4 小節一列／窄版 2 小節一列）
+        // 追加關卡寬版 4 小節一列／窄版 2 小節一列）
         var resizeTimer = null;
         window.addEventListener("resize", function () {
           clearTimeout(resizeTimer);
@@ -4012,7 +4164,7 @@
 
         /* ---------- 題目載入／套用 ----------
            開啟遊戲時向後端抓老師最新題目（GET 回傳 questions）；
-           抓不到、逾時（5 秒）或格式不合（題數不符、時值總和≠4、
+           抓不到、逾時（5 秒）或格式不合（題數不在 10–20、時值總和≠4、
            未知 id）時退回內建預設題目，遊戲照常可玩。 */
         function applyQuestionsToLevel(level, cellsList, clearProgress) {
           levelQuestions[level] = questionsFromCells(cellsList);
@@ -4029,6 +4181,12 @@
               levelState[3].results =
                 levelQuestions[2].map(function () { return null; });
               levelState[3].uploadedScore = null;
+            }
+            levelState[level].currentQ = Math.min(
+              levelState[level].currentQ, levelQuestions[level].length - 1);
+            if (level === 2) {
+              levelState[3].currentQ = Math.min(
+                levelState[3].currentQ, levelQuestions[2].length - 1);
             }
             if (currentLevel === level) {
               results = levelState[level].results;
@@ -4051,9 +4209,13 @@
               if (timer) clearTimeout(timer);
               var applied = [];
               var qs = data && data.questions;
+              if (data && data.schemes) {
+                applySchemesData(data.schemes);
+                if (editorOpen) renderSchemes();
+              }
               [1, 2].forEach(function (level) {
                 var cells = qs && qs["level" + level];
-                if (validQuestionCells(cells, LEVEL_QUESTION_COUNT[level]) &&
+                if (validQuestionCells(cells) &&
                     JSON.stringify(cells) !==
                       JSON.stringify(cellsOf(levelQuestions[level]))) {
                   applyQuestionsToLevel(level, cells, !lockedActive());
@@ -4195,7 +4357,8 @@
         }
         function renderEditorTabs() {
           var tabs = $("editorTabs");
-          tabs.classList.toggle("cols-15", editorData.length === 15);
+          tabs.style.gridTemplateColumns =
+          "repeat(" + Math.ceil(editorData.length / 2) + ", minmax(0, 1fr))";
           var current = cellsOf(levelQuestions[editorLevel]);
           var html = "";
           editorData.forEach(function (c, i) {
@@ -4409,6 +4572,296 @@
           $("editorPreviewBtn").setAttribute("aria-pressed", "false");
         }
 
+
+        /* ---------- 題數調整（10–20 題）與儲存方案（每關最多 4 個） ----------
+           題數增減只改編輯區內容，按「儲存題目」後才生效（第二關
+           題數改變時第三關同步跟隨）。方案存於後端：存／載入／
+           更名／刪除皆帶密碼送後端；載入方案只放進編輯區，
+           不直接發布，仍須按「儲存題目」才套用到學生端。 */
+        var schemeBusy = false;
+        var pendingScheme = null;   // 待確認的方案操作 {type, name}
+        var renamingScheme = null;  // 正在重新命名的方案名稱
+        function deepCopyCells(list) {
+          return list.map(function (c) {
+            return { m1: c.m1.slice(), m2: c.m2.slice() };
+          });
+        }
+        function editorDiffersFromPublished() {
+          return JSON.stringify(editorData) !==
+            JSON.stringify(cellsOf(levelQuestions[editorLevel]));
+        }
+        function renderEditorCount() {
+          $("editorCountValue").textContent = editorData.length + " 題";
+          $("editorCountMinus").disabled = editorData.length <= MIN_QUESTIONS;
+          $("editorCountPlus").disabled = editorData.length >= MAX_QUESTIONS;
+        }
+        function afterEditorDataReplaced() {
+          editorQ = Math.min(editorQ, editorData.length - 1);
+          editorSelected = { bar: 0, start: 0 };
+          renderEditorCount();
+          renderEditorTabs();
+          renderEditorCells();
+          renderEditorPreview();
+        }
+        function setSchemeStatus(text, cls) {
+          var el = $("schemeStatus");
+          el.textContent = text || "";
+          el.className = "editor-status" + (cls ? " " + cls : "");
+        }
+        // 驗證後端傳來的方案清單：名稱非空、題目格式正確、每關最多 4 個
+        function applySchemesData(data) {
+          [1, 2].forEach(function (level) {
+            var list = data && data["level" + level];
+            if (!Array.isArray(list)) return;
+            var seen = {}, out = [];
+            list.forEach(function (sc) {
+              if (!sc || typeof sc.name !== "string") return;
+              var name = sc.name.trim();
+              if (!name || seen[name] || out.length >= MAX_SCHEMES) return;
+              if (!validQuestionCells(sc.questions)) return;
+              seen[name] = true;
+              out.push({ name: name, questions: deepCopyCells(sc.questions) });
+            });
+            schemes[level] = out;
+          });
+        }
+        function refreshSchemesFromServer() {
+          apiRequest(null).then(function (data) {
+            if (data && data.schemes) {
+              applySchemesData(data.schemes);
+              if (editorOpen) renderSchemes();
+            }
+          }).catch(function () { /* 抓不到就沿用目前清單 */ });
+        }
+        function setSchemeBusy(busy) {
+          schemeBusy = busy;
+          $("schemeSaveBtn").disabled = busy;
+          renderSchemes();
+        }
+        function hideSchemeConfirm() {
+          pendingScheme = null;
+          $("editorSchemeConfirm").hidden = true;
+        }
+        function showSchemeConfirm(type, name, text, confirmLabel) {
+          pendingScheme = { type: type, name: name };
+          $("editorSchemeConfirmText").textContent = text;
+          $("editorSchemeConfirmBtn").textContent = confirmLabel;
+          $("editorSchemeConfirm").hidden = false;
+          $("editorSchemeConfirm").scrollIntoView({ block: "nearest" });
+        }
+        function renderSchemes() {
+          var list = schemes[editorLevel] || [];
+          $("schemeNote").textContent =
+            levelLabel(editorLevel) + "已儲存 " + list.length + "／" +
+            MAX_SCHEMES + " 個方案；載入方案只會放進編輯區，按「儲存題目」才會套用到學生端。";
+          var wrap = $("schemeList");
+          wrap.innerHTML = "";
+          if (!list.length) {
+            var empty = document.createElement("p");
+            empty.className = "scheme-empty";
+            empty.textContent = "這一關還沒有儲存任何方案。編輯好題目後，在下方輸入名稱即可存下目前的設計。";
+            wrap.appendChild(empty);
+            return;
+          }
+          list.forEach(function (sc) {
+            var row = document.createElement("div");
+            row.className = "scheme-row";
+            if (renamingScheme === sc.name) {
+              var input = document.createElement("input");
+              input.type = "text";
+              input.className = "scheme-rename-input";
+              input.maxLength = 30;
+              input.value = sc.name;
+              input.setAttribute("aria-label", "新的方案名稱");
+              row.appendChild(input);
+              var okBtn = document.createElement("button");
+              okBtn.type = "button"; okBtn.className = "btn-scheme";
+              okBtn.textContent = "確定更名"; okBtn.disabled = schemeBusy;
+              okBtn.addEventListener("click", function () {
+                okBtn.blur();
+                renameScheme(sc.name, input.value);
+              });
+              var cancelBtn = document.createElement("button");
+              cancelBtn.type = "button"; cancelBtn.className = "btn-scheme";
+              cancelBtn.textContent = "取消"; cancelBtn.disabled = schemeBusy;
+              cancelBtn.addEventListener("click", function () {
+                cancelBtn.blur();
+                renamingScheme = null;
+                renderSchemes();
+              });
+              row.appendChild(okBtn);
+              row.appendChild(cancelBtn);
+              wrap.appendChild(row);
+              setTimeout(function () { input.focus(); input.select(); }, 30);
+              return;
+            }
+            var nameEl = document.createElement("span");
+            nameEl.className = "scheme-name";
+            nameEl.textContent = sc.name;
+            var meta = document.createElement("span");
+            meta.className = "scheme-meta";
+            meta.textContent = sc.questions.length + " 題";
+            var spacer = document.createElement("span");
+            spacer.className = "scheme-spacer";
+            row.appendChild(nameEl);
+            row.appendChild(meta);
+            row.appendChild(spacer);
+            [["載入", "", function () { requestLoadScheme(sc); }],
+             ["重新命名", "", function () {
+                hideSchemeConfirm();
+                renamingScheme = sc.name;
+                setSchemeStatus("");
+                renderSchemes();
+              }],
+             ["刪除", " danger", function () {
+                showSchemeConfirm("delete", sc.name,
+                  "確定要刪除方案「" + sc.name + "」（" + sc.questions.length +
+                  " 題）嗎？刪除後無法復原。", "確定刪除");
+              }]].forEach(function (spec) {
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "btn-scheme" + spec[1];
+              btn.textContent = spec[0];
+              btn.disabled = schemeBusy;
+              btn.setAttribute("aria-label", spec[0] + "方案「" + sc.name + "」");
+              btn.addEventListener("click", function () {
+                btn.blur();
+                stopEditorPreview();
+                spec[2]();
+              });
+              row.appendChild(btn);
+            });
+            wrap.appendChild(row);
+          });
+        }
+        function requestLoadScheme(sc) {
+          if (editorDirty) {
+            showSchemeConfirm("load", sc.name,
+              "目前編輯區還有尚未儲存的變更，載入方案「" + sc.name +
+              "」會取代這些變更。確定要載入嗎？", "確定載入");
+          } else {
+            loadSchemeIntoEditor(sc);
+          }
+        }
+        function loadSchemeIntoEditor(sc) {
+          stopEditorPreview();
+          editorData = deepCopyCells(sc.questions);
+          editorQ = 0;
+          editorDirty = editorDiffersFromPublished();
+          $("editorResetConfirm").hidden = true;
+          $("editorLeaveConfirm").hidden = true;
+          $("editorCountConfirm").hidden = true;
+          setEditorStatus("");
+          setSchemeStatus(
+            "已載入方案「" + sc.name + "」到編輯區（共 " + sc.questions.length +
+            " 題），尚未發布。確認內容後按「儲存題目」，才會套用到學生端。", "ok");
+          afterEditorDataReplaced();
+        }
+        function findScheme(name) {
+          var list = schemes[editorLevel] || [];
+          for (var i = 0; i < list.length; i++) {
+            if (list[i].name === name) return list[i];
+          }
+          return null;
+        }
+        function saveCurrentAsScheme(name) {
+          if (!validQuestionCells(editorData)) {
+            setSchemeStatus("題目格式不正確：題數須為 10–20 題，且每小節填滿 4 拍，才能存為方案。", "err");
+            return;
+          }
+          setSchemeBusy(true);
+          setSchemeStatus("正在儲存方案「" + name + "」…");
+          apiRequest({
+            action: "saveScheme", password: editorPassword,
+            level: editorLevel, name: name, questions: deepCopyCells(editorData)
+          }).then(function (data) {
+            if (data && data.schemes) applySchemesData(data.schemes);
+            else {
+              var existing = findScheme(name);
+              if (existing) existing.questions = deepCopyCells(editorData);
+              else schemes[editorLevel].push(
+                { name: name, questions: deepCopyCells(editorData) });
+            }
+            $("schemeNameInput").value = "";
+            setSchemeStatus(
+              "已儲存方案「" + name + "」（" + levelLabel(editorLevel) +
+              "，共 " + editorData.length + " 題）。", "ok");
+          }).catch(function (err) {
+            setSchemeStatus("儲存方案失敗：" + err.message + "。請再試一次。", "err");
+          }).then(function () { setSchemeBusy(false); });
+        }
+        function requestSaveScheme() {
+          var name = $("schemeNameInput").value.trim().replace(/\s+/g, " ");
+          if (!name) {
+            setSchemeStatus("請先輸入方案名稱。", "err");
+            $("schemeNameInput").focus();
+            return;
+          }
+          if (findScheme(name)) {
+            showSchemeConfirm("overwrite", name,
+              "這一關已經有方案「" + name + "」，要用目前編輯的內容（共 " +
+              editorData.length + " 題）覆蓋它嗎？", "確定覆蓋");
+            return;
+          }
+          if ((schemes[editorLevel] || []).length >= MAX_SCHEMES) {
+            setSchemeStatus(
+              "這一關已存滿 " + MAX_SCHEMES + " 個方案。請先刪除一個方案，" +
+              "或輸入與現有方案相同的名稱來覆蓋。", "err");
+            return;
+          }
+          saveCurrentAsScheme(name);
+        }
+        function renameScheme(oldName, rawNewName) {
+          var newName = String(rawNewName || "").trim().replace(/\s+/g, " ");
+          if (!newName) {
+            setSchemeStatus("方案名稱不能空白。", "err");
+            return;
+          }
+          if (newName === oldName) {
+            renamingScheme = null;
+            renderSchemes();
+            return;
+          }
+          if (findScheme(newName)) {
+            setSchemeStatus("這一關已經有方案「" + newName + "」，請換一個名稱。", "err");
+            return;
+          }
+          setSchemeBusy(true);
+          setSchemeStatus("正在重新命名方案…");
+          apiRequest({
+            action: "renameScheme", password: editorPassword,
+            level: editorLevel, oldName: oldName, newName: newName
+          }).then(function (data) {
+            if (data && data.schemes) applySchemesData(data.schemes);
+            else {
+              var sc = findScheme(oldName);
+              if (sc) sc.name = newName;
+            }
+            renamingScheme = null;
+            setSchemeStatus("方案已更名為「" + newName + "」。", "ok");
+          }).catch(function (err) {
+            setSchemeStatus("重新命名失敗：" + err.message + "。請再試一次。", "err");
+          }).then(function () { setSchemeBusy(false); });
+        }
+        function deleteScheme(name) {
+          setSchemeBusy(true);
+          setSchemeStatus("正在刪除方案「" + name + "」…");
+          apiRequest({
+            action: "deleteScheme", password: editorPassword,
+            level: editorLevel, name: name
+          }).then(function (data) {
+            if (data && data.schemes) applySchemesData(data.schemes);
+            else {
+              schemes[editorLevel] = (schemes[editorLevel] || []).filter(
+                function (sc) { return sc.name !== name; });
+            }
+            if (renamingScheme === name) renamingScheme = null;
+            setSchemeStatus("已刪除方案「" + name + "」。", "ok");
+          }).catch(function (err) {
+            setSchemeStatus("刪除方案失敗：" + err.message + "。請再試一次。", "err");
+          }).then(function () { setSchemeBusy(false); });
+        }
+
         function enterEditor(level) {
           editorLevel = level;
           editorData = cellsOf(levelQuestions[level]);
@@ -4424,8 +4877,16 @@
           $("editorTitle").textContent = "題目編輯(限教師)・" + levelLabel(level);
           $("editorResetConfirm").hidden = true;
           $("editorLeaveConfirm").hidden = true;
+          $("editorCountConfirm").hidden = true;
+          hideSchemeConfirm();
+          renamingScheme = null;
+          $("schemeNameInput").value = "";
           setEditorStatus("");
+          setSchemeStatus("");
           renderEditorPalette();
+          renderEditorCount();
+          renderSchemes();
+          refreshSchemesFromServer(); // 進入編輯時抓最新方案清單
           renderEditorTabs();
           renderEditorCells();
           renderEditorPreview();
@@ -4448,8 +4909,8 @@
           window.scrollTo(0, 0);
         }
         function saveEditor() {
-          if (!validQuestionCells(editorData, LEVEL_QUESTION_COUNT[editorLevel])) {
-            setEditorStatus("題目格式不正確：每小節必須填滿 4 拍才能儲存。", "err");
+          if (!validQuestionCells(editorData)) {
+            setEditorStatus("題目格式不正確：題數須為 10–20 題，且每小節必須填滿 4 拍才能儲存。", "err");
             return;
           }
           var btn = $("editorSaveBtn");
@@ -4463,7 +4924,8 @@
             applyQuestionsToLevel(editorLevel, editorData, true);
             editorDirty = false;
             setEditorStatus(
-              "已儲存！" + levelLabel(editorLevel) + "題目已更新，" +
+              "已儲存！" + levelLabel(editorLevel) + "題目已更新（共 " +
+              editorData.length + " 題），" +
               "學生重新開啟或重新整理遊戲後就會看到新題目。" +
               "本機該關進度已清除。", "ok");
             renderEditorTabs();
@@ -4486,11 +4948,13 @@
             editorData = JSON.parse(JSON.stringify(DEFAULT_CELLS[editorLevel]));
             applyQuestionsToLevel(editorLevel, editorData, true);
             editorDirty = false;
+            editorQ = 0;
             editorSelected = { bar: 0, start: 0 };
             $("editorResetConfirm").hidden = true;
             setEditorStatus(
               "已還原" + levelLabel(editorLevel) + "預設題目，" +
               "學生重新整理後看到預設題目。本機該關進度已清除。", "ok");
+            renderEditorCount();
             renderEditorTabs();
             renderEditorCells();
             renderEditorPreview();
@@ -4604,6 +5068,74 @@
         $("editorLeaveConfirmBtn").addEventListener("click", function () {
           this.blur();
           exitEditor();
+        });
+        // 題數調整：增加的新題預設全四分音符；減少刪最後一題、需確認
+        $("editorCountPlus").addEventListener("click", function () {
+          this.blur();
+          stopEditorPreview();
+          if (editorData.length >= MAX_QUESTIONS) return;
+          editorData.push({ m1: ["q", "q", "q", "q"], m2: ["q", "q", "q", "q"] });
+          editorDirty = true;
+          $("editorCountConfirm").hidden = true;
+          setEditorStatus(
+            "已新增第 " + editorData.length + " 題（預設全四分音符），" +
+            "目前共 " + editorData.length + " 題。按「儲存題目」後才生效。");
+          editorQ = editorData.length - 1;
+          afterEditorDataReplaced();
+        });
+        $("editorCountMinus").addEventListener("click", function () {
+          this.blur();
+          stopEditorPreview();
+          if (editorData.length <= MIN_QUESTIONS) return;
+          $("editorCountConfirmText").textContent =
+            "減少題數會刪除最後一題（第 " + editorData.length + " 題），" +
+            "變成共 " + (editorData.length - 1) + " 題。確定要減少嗎？" +
+            "（按「儲存題目」後才生效）";
+          $("editorCountConfirm").hidden = false;
+        });
+        $("editorCountCancelBtn").addEventListener("click", function () {
+          $("editorCountConfirm").hidden = true;
+        });
+        $("editorCountConfirmBtn").addEventListener("click", function () {
+          this.blur();
+          $("editorCountConfirm").hidden = true;
+          if (editorData.length <= MIN_QUESTIONS) return;
+          editorData.pop();
+          editorDirty = true;
+          setEditorStatus(
+            "已刪除最後一題，目前共 " + editorData.length +
+            " 題。按「儲存題目」後才生效。");
+          afterEditorDataReplaced();
+        });
+        // 儲存方案：存為方案／確認（載入、刪除、覆蓋）
+        $("schemeSaveBtn").addEventListener("click", function () {
+          this.blur();
+          stopEditorPreview();
+          requestSaveScheme();
+        });
+        $("schemeNameInput").addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            stopEditorPreview();
+            requestSaveScheme();
+          }
+        });
+        $("editorSchemeCancelBtn").addEventListener("click", function () {
+          hideSchemeConfirm();
+        });
+        $("editorSchemeConfirmBtn").addEventListener("click", function () {
+          this.blur();
+          var pending = pendingScheme;
+          hideSchemeConfirm();
+          if (!pending) return;
+          if (pending.type === "load") {
+            var sc = findScheme(pending.name);
+            if (sc) loadSchemeIntoEditor(sc);
+          } else if (pending.type === "delete") {
+            deleteScheme(pending.name);
+          } else if (pending.type === "overwrite") {
+            saveCurrentAsScheme(pending.name);
+          }
         });
 
         // ---------- init ----------
