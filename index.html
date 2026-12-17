@@ -488,7 +488,9 @@
       .flag { fill: var(--ink); }
       .dot { fill: var(--ink); }
       .rest { fill: var(--ink); }
-      .note .stem { stroke: var(--ink); }
+      /* 符桿：正式譜面在 .note 內、編輯器節奏型小譜面在 .pattern-icon 內，
+         兩處都要上色，否則小譜面符桿 stroke 為 none 會整根消失 */
+      .note .stem, .pattern-icon .stem { stroke: var(--ink); }
       .note .head { fill: var(--ink); stroke: var(--ink); }
       .note.half .head { fill: var(--panel); stroke: var(--ink); }
       /* 判定標記：顯示在音符上方（✓／×），音符本身不加圓圈提示 */
@@ -791,8 +793,6 @@
         font-size: 14px; font-weight: 700; border-radius: 10px; padding: 8px 14px; white-space: nowrap;
       }
       .btn-teacher-edit:hover { background: var(--slate-fill-2); color: #334155; }
-      .questions-load-status { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: var(--ink-soft); text-align: center; }
-      .questions-load-status:empty { display: none; }
 
       /* ---------- 題目編輯(限教師)模式 ---------- */
       .editor-card {
@@ -814,34 +814,50 @@
       .editor-tab.active { border-color: #059669; background: #ecfdf5; color: #065f46; }
       .editor-tab .mod-dot { color: #ea580c; }
       .editor-preview-title { margin: 0; font-size: 15px; font-weight: 900; color: #334155; }
-      .editor-bars { display: flex; flex-direction: column; gap: 10px; }
-      .editor-bar { display: flex; align-items: stretch; gap: 10px; }
-      .editor-bar-label {
-        flex: 0 0 auto; display: flex; align-items: center; font-size: 14px;
-        font-weight: 900; color: #065f46; white-space: nowrap;
+      /* 兩個小節同一行呈現：左半第 1 小節、右半第 2 小節，中間分隔線區隔；
+         各小節標籤在格子上方。格子小譜面固定高度（約舊版一半），
+         2 拍格寬為 1 拍格兩倍、音符大小一致 */
+      .editor-bars {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px; position: relative;
       }
-      .editor-bar-grid { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+      .editor-bars::after {
+        content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+        width: 2px; margin-left: -1px; border-radius: 2px; background: var(--line);
+      }
+      .editor-bar { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+      .editor-bar-label {
+        font-size: 13px; font-weight: 900; color: #065f46; white-space: nowrap;
+      }
+      .editor-bar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
       .editor-cell {
         appearance: none; font-family: inherit; cursor: pointer;
-        background: var(--panel); border: 2px solid var(--line); border-radius: 12px;
-        padding: 6px 4px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px;
-        color: var(--ink); min-width: 0;
+        background: var(--panel); border: 2px solid var(--line); border-radius: 10px;
+        padding: 4px 2px 3px; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 1px; color: var(--ink); min-width: 0;
       }
       .editor-cell:hover { border-color: #6ee7b7; }
       .editor-cell.selected { border-color: #059669; background: #ecfdf5; box-shadow: 0 0 0 2px #a7f3d0; }
-      .editor-cell .cell-label { font-size: 12px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+      .editor-cell .pattern-icon { height: 60px; width: auto; max-width: 100%; }
+      .editor-cell .cell-label {
+        font-size: 11px; font-weight: 700; color: var(--ink-soft);
+        text-align: center; line-height: 1.25;
+      }
       .pattern-icon { display: block; width: 100%; max-width: 150px; height: auto; }
-      .editor-palette-group h3 { margin: 0 0 8px; font-size: 15px; font-weight: 900; color: #334155; }
-      .editor-palette { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+      .editor-palette-group h3 { margin: 0 0 6px; font-size: 14px; font-weight: 900; color: #334155; }
+      /* 節奏型格子縮小約一半：寬版 6 欄（1 拍型 12 種兩列、2 拍型 4 種一列），
+         小譜面寬度上限同步縮小，格高才會跟著降；點按區仍有約 150×110px */
+      .editor-palette { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
       .palette-btn {
         appearance: none; font-family: inherit; cursor: pointer; text-align: center;
-        background: #fff; border: 2px solid var(--line); border-radius: 12px;
-        padding: 6px 4px 5px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+        background: #fff; border: 2px solid var(--line); border-radius: 10px;
+        padding: 4px 3px; display: flex; flex-direction: column; align-items: center; gap: 1px;
         color: var(--ink); min-width: 0;
       }
+      .palette-btn .pattern-icon { max-width: 92px; }
       .palette-btn:hover { border-color: #059669; background: #ecfdf5; }
       .palette-btn:active { transform: scale(0.97); }
-      .palette-btn .p-label { font-size: 12px; font-weight: 700; color: var(--ink-soft); line-height: 1.3; }
+      .palette-btn .p-label { font-size: 11px; font-weight: 700; color: var(--ink-soft); line-height: 1.3; }
       .editor-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
       .btn-editor-save {
         background: linear-gradient(90deg, #059669, #047857); color: #fff; font-size: 16px;
@@ -992,7 +1008,6 @@
         background: var(--slate-fill-2);
       }
       .form-field input:focus { outline: none; border-color: var(--orange); background: #fff; }
-      .field-hint { margin: 0; font-size: 13px; color: var(--ink-soft); }
       .field-warn { margin: 0 0 12px; font-size: 13px; font-weight: 700; color: var(--orange-ink); }
       .field-warn[hidden] { display: none; }
       .btn-primary {
@@ -1005,6 +1020,11 @@
       .gate-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
       .gate-actions .btn-close { width: 100%; }
       .gate-actions .btn-close[hidden] { display: none; }
+      /* 姓名畫面已移除說明文字，間距收攏 */
+      #nameGate .modal-head { margin-bottom: 16px; }
+      #nameGate .form-field { margin-bottom: 0; }
+      #nameGate .field-warn { margin: 10px 0 0; }
+      #nameGate .gate-actions { margin-top: 14px; }
 
       .upload-box {
         background: var(--amber-50); border: 1px solid var(--amber-line); border-radius: 16px;
@@ -1076,6 +1096,14 @@
         .level-card.lv4 { grid-column: auto; }
         .level-foot { justify-content: center; }
         .editor-palette { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        /* 窄螢幕維持一行兩小節，靠縮小間距與字體塞入，不橫向溢出 */
+        .editor-card { padding: 14px 12px; }
+        .editor-bars { gap: 14px; }
+        .editor-bar-grid { gap: 4px; }
+        .editor-bar-label { font-size: 12px; }
+        .editor-cell { padding: 3px 1px 2px; border-radius: 8px; }
+        .editor-cell .pattern-icon { height: 44px; }
+        .editor-cell .cell-label { font-size: 9px; }
         body.hell-mode .staff-panel svg { max-height: calc(100dvh - 460px); min-height: 240px; }
         body.hell-mode.hell-reading .staff-panel svg { max-height: calc(100dvh - 340px); }
         body.hell-mode .pad { min-height: 84px; gap: 2px; }
@@ -1463,21 +1491,18 @@
         <div class="modal-head">
           <div class="trophy" aria-hidden="true">🎵</div>
           <h2 id="nameGateTitle">請輸入你的姓名</h2>
-          <p>輸入後自由選擇關卡；完成一關後，總成績會用這個姓名上傳到該關的排行榜</p>
         </div>
         <form id="nameForm">
           <div class="form-field">
-            <label for="nameInput">姓名（建議輸入座號＋姓名）</label>
+            <label for="nameInput">姓名（輸入座號＋姓名）</label>
             <input type="text" id="nameInput" maxlength="30" autocomplete="off"
-                   placeholder="例如：05王小明" aria-describedby="nameHint" />
-            <p class="field-hint" id="nameHint">加上座號可以避免和同名同學的成績互相覆蓋。開始後姓名不能更改，要換姓名請重新整理網頁（成績會清空）。</p>
+                   placeholder="例如：05王小明" />
           </div>
           <p class="field-warn" id="nameError" hidden>請先輸入姓名，再按「進入關卡選擇」。</p>
           <div class="gate-actions">
             <button class="btn btn-primary is-empty" id="nameConfirmBtn" type="button">進入關卡選擇</button>
           </div>
         </form>
-        <p class="questions-load-status" id="questionsLoadStatus" aria-live="polite"></p>
       </div>
     </div>
 
@@ -3995,9 +4020,7 @@
           updateLevelCards();
         }
         function loadQuestionsFromServer() {
-          var statusEl = $("questionsLoadStatus");
-          if (!leaderboardConfigured()) { statusEl.textContent = ""; return; }
-          statusEl.textContent = "題目載入中…";
+          if (!leaderboardConfigured()) return;
           var controller = typeof AbortController !== "undefined"
             ? new AbortController() : null;
           var timer = controller
@@ -4019,7 +4042,6 @@
                   applied.push(level);
                 }
               });
-              statusEl.textContent = applied.length ? "已載入老師最新題目" : "";
               // 若玩家已進入該關且尚未作答，立即換上新題目
               if (applied.indexOf(currentLevel) >= 0 && !editorOpen &&
                   !gameMain.hidden && phase === "preview" && !previewing) {
@@ -4030,7 +4052,7 @@
             })
             .catch(function () {
               if (timer) clearTimeout(timer);
-              statusEl.textContent = "題目載入失敗，使用內建題目";
+              // 載入失敗：靜默退回內建預設題目，不顯示狀態文字
             });
         }
 
