@@ -3511,24 +3511,42 @@
           startGame(); // 含預備拍
         }
         /* 第四關隨機組題：8 小節，每小節以 16 種節奏型隨機填滿
-           4 拍（1 拍與 2 拍型混合），每次重新出題題目不同。 */
-        function randomBarIds() {
-          var ids = [], remaining = 4;
+           4 拍，每次重新出題題目不同。整題 2 拍節奏型出現總次數
+           限定 4–6 次：先隨機決定目標次數（4／5／6），再隨機
+           分配到 8 小節（每小節 0–2 個），其餘拍以 1 拍型填滿。 */
+        function randomBarIds(twoCount) {
           var oneBeat = PATTERNS.filter(function (p) { return p.beats === 1; });
           var twoBeat = PATTERNS.filter(function (p) { return p.beats === 2; });
-          while (remaining > 0) {
-            var useTwo = remaining >= 2 && Math.random() < 0.45;
-            var pool = useTwo ? twoBeat : oneBeat;
-            var picked = pool[Math.floor(Math.random() * pool.length)];
-            ids.push(picked.id);
-            remaining -= picked.beats;
+          function pick(pool) {
+            return pool[Math.floor(Math.random() * pool.length)].id;
+          }
+          var ids = [];
+          if (twoCount === 2) {
+            ids.push(pick(twoBeat), pick(twoBeat));
+          } else if (twoCount === 1) {
+            // 2 拍型可從第 1、2、3 拍開始，位置隨機
+            var start = Math.floor(Math.random() * 3);
+            for (var i = 0; i < start; i++) ids.push(pick(oneBeat));
+            ids.push(pick(twoBeat));
+            for (var j = start; j < 2; j++) ids.push(pick(oneBeat));
+          } else {
+            for (var k = 0; k < 4; k++) ids.push(pick(oneBeat));
           }
           return ids;
         }
         function hellQuestion() {
+          var target = 4 + Math.floor(Math.random() * 3); // 4、5 或 6 次
+          var twoCounts = [0, 0, 0, 0, 0, 0, 0, 0];
+          for (var n = 0; n < target; n++) {
+            var candidates = [];
+            for (var b = 0; b < 8; b++) {
+              if (twoCounts[b] < 2) candidates.push(b);
+            }
+            twoCounts[candidates[Math.floor(Math.random() * candidates.length)]]++;
+          }
           var bars = [], events = [];
           for (var bar = 0; bar < 8; bar++) {
-            var ids = randomBarIds();
+            var ids = randomBarIds(twoCounts[bar]);
             bars.push(ids);
             events = events.concat(shiftCell(barEventsFromIds(ids), bar * 4, bar * 100));
           }
