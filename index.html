@@ -1458,13 +1458,6 @@
           <button class="btn-count" id="editorCountPlus" type="button" aria-label="增加一題">＋</button>
           <span class="count-note">可調整 10–20 題；新增的題目預設全四分音符，減少時刪除最後一題。按「儲存題目」後才生效。</span>
         </div>
-        <div class="editor-confirm" id="editorCountConfirm" hidden>
-          <p id="editorCountConfirmText"></p>
-          <div class="teacher-btn-row">
-            <button class="btn btn-danger" id="editorCountConfirmBtn" type="button">確定減少</button>
-            <button class="btn btn-close" id="editorCountCancelBtn" type="button">取消</button>
-          </div>
-        </div>
         <nav class="editor-tabs" id="editorTabs" aria-label="編輯題目選擇"></nav>
         <p class="editor-preview-title" id="editorPreviewTitle">第 1 題預覽</p>
         <div class="staff-panel"><div id="editorStaff"></div></div>
@@ -4750,7 +4743,6 @@
           editorDirty = editorDiffersFromPublished();
           $("editorResetConfirm").hidden = true;
           $("editorLeaveConfirm").hidden = true;
-          $("editorCountConfirm").hidden = true;
           setEditorStatus("");
           setSchemeStatus(
             "已載入方案「" + sc.name + "」到編輯區（共 " + sc.questions.length +
@@ -4877,7 +4869,6 @@
           $("editorTitle").textContent = "題目編輯(限教師)・" + levelLabel(level);
           $("editorResetConfirm").hidden = true;
           $("editorLeaveConfirm").hidden = true;
-          $("editorCountConfirm").hidden = true;
           hideSchemeConfirm();
           renamingScheme = null;
           $("schemeNameInput").value = "";
@@ -5069,14 +5060,13 @@
           this.blur();
           exitEditor();
         });
-        // 題數調整：增加的新題預設全四分音符；減少刪最後一題、需確認
+        // 題數調整：增加的新題預設全四分音符；減少直接刪最後一題
         $("editorCountPlus").addEventListener("click", function () {
           this.blur();
           stopEditorPreview();
           if (editorData.length >= MAX_QUESTIONS) return;
           editorData.push({ m1: ["q", "q", "q", "q"], m2: ["q", "q", "q", "q"] });
           editorDirty = true;
-          $("editorCountConfirm").hidden = true;
           setEditorStatus(
             "已新增第 " + editorData.length + " 題（預設全四分音符），" +
             "目前共 " + editorData.length + " 題。按「儲存題目」後才生效。");
@@ -5086,19 +5076,6 @@
         $("editorCountMinus").addEventListener("click", function () {
           this.blur();
           stopEditorPreview();
-          if (editorData.length <= MIN_QUESTIONS) return;
-          $("editorCountConfirmText").textContent =
-            "減少題數會刪除最後一題（第 " + editorData.length + " 題），" +
-            "變成共 " + (editorData.length - 1) + " 題。確定要減少嗎？" +
-            "（按「儲存題目」後才生效）";
-          $("editorCountConfirm").hidden = false;
-        });
-        $("editorCountCancelBtn").addEventListener("click", function () {
-          $("editorCountConfirm").hidden = true;
-        });
-        $("editorCountConfirmBtn").addEventListener("click", function () {
-          this.blur();
-          $("editorCountConfirm").hidden = true;
           if (editorData.length <= MIN_QUESTIONS) return;
           editorData.pop();
           editorDirty = true;
